@@ -22,4 +22,4 @@ Use an empty output directory for each run. The script launches the executable t
 
 ## Release
 
-Use the same reviewed commit for the source archive and the Windows build. Check the GitHub account and existing repositories before adding a remote. Keep the repository private. If an existing project has history, reconcile it before tagging or publishing. Never force-push over that history. Attach the two Windows packages, source ZIP and SHA256SUMS.txt to a draft with [release notes](RELEASE.md).
+Build from a reviewed source tree and tag its commit. Attach the two Windows packages, source ZIP and SHA256SUMS.txt to a draft with [release notes](RELEASE.md). Verify each uploaded asset against its local SHA-256 before publishing.

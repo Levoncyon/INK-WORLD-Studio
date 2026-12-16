@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0 — First public release (`v1.0.0`)
+
+- Include bilingual names and short descriptions for all five presets in the global and regional controls.
+- Preserve existing personal presets, including names that coincide with the new labels.
+- Keep the 1.0 rendering parameters unchanged. All 20 full-resolution comparisons across four test images matched the previous build pixel for pixel.
+
 ## 1.0 — Visual refresh (`v1.0-brand`)
 
 - Introduce the sun and moon woodcut icon, compact controls and a larger preview area.

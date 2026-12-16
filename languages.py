@@ -1,13 +1,42 @@
 """Shared screens and ink choices for global and regional printing."""
-from dataclasses import replace
+from dataclasses import dataclass, replace
 import numpy as np
 from hatching_engine import Settings, bands, stroke
 from structural_ink import carriers
 from tone_design import ease
 
-LANGUAGES = {"custom":"自定义 · P1.5","dore":"多雷式","copper":"铜版画",
-             "wood":"木刻版画","impression":"印象派","mist":"氛围型"}
-PATTERNS = {"auto":"随艺术语言","straight":"平行直线","curve":"曲线排线",
+@dataclass(frozen=True)
+class StyleLabel:
+    zh: str
+    en: str
+    category: str
+    description: str
+    previous: str = ""
+
+    @property
+    def title(self):
+        return f"{self.zh}  {self.en}"
+
+
+# Keys are stable across preset files, render branches and command-line options.
+STYLE_LABELS = {
+    "custom": StyleLabel("自定义","Custom","","自行调整排线、明暗和纸张。","自定义 · P1.5"),
+    "dore": StyleLabel("多雷式雕刻","Doré-inspired","艺术风格",
+                       "顺形交叉线，突出戏剧性光影。","多雷式"),
+    "copper": StyleLabel("铜版雕刻","Copper Engraving","版画技法",
+                         "细密交叉线，表现柔和渐变。","铜版画"),
+    "wood": StyleLabel("木刻版画","Woodcut","版画技法",
+                       "粗线与黑白块面，突出剪影。"),
+    "impression": StyleLabel("印象派版画","Impressionist Print","艺术风格",
+                             "松散短线，保留色彩与光感。","印象派"),
+    "mist": StyleLabel("氛围表现","Atmospheric","画面表现",
+                       "淡化排线，保留雾气与暗部层次。","氛围型"),
+}
+LANGUAGES = {key:style.zh for key,style in STYLE_LABELS.items()}
+STYLE_IDS = {alias.casefold():key for key,style in STYLE_LABELS.items()
+             for alias in (key,style.zh,style.en,style.previous,style.title) if alias}
+
+PATTERNS = {"auto":"跟随风格","straight":"平行直线","curve":"曲线排线",
             "radial":"放射状排线","cross":"交叉排线","short":"短线排线",
             "flow":"顺形排线","dots":"点刻"}
 # Global and local controls use the same immutable settings object.

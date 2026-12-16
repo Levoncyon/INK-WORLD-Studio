@@ -1,7 +1,7 @@
 from dataclasses import replace
 from PySide6.QtCore import Qt, QEvent
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,QSpinBox
-from appearance import Combo as QComboBox, section
+from appearance import Combo as QComboBox, section, style_picker
 from regions import CATEGORIES
 from structure_view import VIEWS
 from languages import LANGUAGES, PATTERNS, preset
@@ -24,10 +24,10 @@ class RegionPanel(QWidget):
         box.addWidget(QLabel("局部策略  ·  点击选区，Ctrl 多选"))
         self.local_language,self.local_pattern = QComboBox(),QComboBox()
         self.local_language.addItem("当前全局参数快照","current")
-        for combo,items in ((self.local_language,LANGUAGES),(self.local_pattern,PATTERNS)):
-            for key,label in items.items():
-                combo.addItem(label,key)
-            box.addWidget(combo)
+        style_picker(box,self.local_language)
+        for key,label in PATTERNS.items():
+            self.local_pattern.addItem(label,key)
+        box.addWidget(self.local_pattern)
         self.local_compression = QSpinBox()
         self.center = QPushButton("点选放射中心")
         self.center.setCheckable(True)

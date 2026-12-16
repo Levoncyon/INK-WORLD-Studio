@@ -1,7 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import logging
 from app_info import NAME,VERSION,ICON
-from appearance import THEME,Combo,ParameterSlider,glyph,label,rule,section,field,slider_row
+from appearance import THEME,Combo,ParameterSlider,glyph,label,rule,section,field,slider_row,style_picker
 from PySide6.QtGui import QIcon
 from PySide6.QtCore import QSize
 from pathlib import Path
@@ -19,7 +19,7 @@ from regions import partition
 from region_panel import RegionPanel
 from structure_view import visualize
 from image_modes import detect, MODES
-from languages import LANGUAGES, PATTERNS, preset
+from languages import PATTERNS, preset
 
 
 def prepare(path,profile="auto"):
@@ -136,14 +136,12 @@ class Window(QWidget):
         controls.setSpacing(6)
         self.profile_cache = {}
         self.origin = self.defaults.origin
-        section(controls,"艺术风格")
+        section(controls,"主风格")
         self.language,self.pattern = Combo(),Combo()
         self.language.setObjectName("language")
-        for combo,items in ((self.language,LANGUAGES),(self.pattern,PATTERNS)):
-            for key,caption in items.items():
-                combo.addItem(caption,key)
-        self.language.setItemText(0,"自定义")
-        controls.addWidget(self.language)
+        style_picker(controls,self.language)
+        for key,caption in PATTERNS.items():
+            self.pattern.addItem(caption,key)
         row = QHBoxLayout()
         self.store_button = QPushButton("保存预设")
         self.library = QPushButton("我的预设")
@@ -334,7 +332,7 @@ class Window(QWidget):
         box.setIconPixmap(self.windowIcon().pixmap(72,72))
         box.setText(f"{NAME}   {VERSION}")
         box.setInformativeText("离线版画创作工具\n将照片与绘画转换为排线、刻线和黑白块面。"
-            "\n支持五种艺术语言、局部绘制和原尺寸 PNG 导出。\n\n"
+            "\n支持五种风格预设、局部绘制和原尺寸 PNG 导出。\n\n"
             "GPL-3.0-only  ·  Python / PySide6 / OpenCV / NumPy / Pillow")
         box.setDetailedText("个人预设\n"+str(self.presets.path)+"\n日志\n%LOCALAPPDATA%\\INK WORLD\\logs")
         box.exec()

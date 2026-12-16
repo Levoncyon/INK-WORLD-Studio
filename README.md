@@ -1,5 +1,7 @@
 # INK WORLD Studio 1.0
 
+[Windows x64 installer](https://github.com/Levoncyon/INK-WORLD-Studio/releases/download/v1.0.0/INK-WORLD-Studio-1.0-Windows-x64-Setup.exe) · [Portable ZIP](https://github.com/Levoncyon/INK-WORLD-Studio/releases/download/v1.0.0/INK-WORLD-Studio-1.0-Windows-x64-Portable.zip) · [Release notes and checksums](https://github.com/Levoncyon/INK-WORLD-Studio/releases/tag/v1.0.0)
+
 Turn photographs, illustrations and paintings into engraved prints on Windows. Shape the light with crosshatching, carve highlights into dark areas and compare two treatments on the same canvas. Processing runs locally on the CPU without a model or a network service.
 
 [中文操作指南](docs/guide-zh.md) · [Windows build](BUILD.md) · [Release checks](docs/TESTING.md) · [Interface checks](docs/BRAND.md) · [Changes](CHANGELOG.md)
@@ -12,7 +14,7 @@ Turn photographs, illustrations and paintings into engraved prints on Windows. S
 
 ## Install and run
 
-The Windows x64 packages include Python, Qt and the imaging libraries. The interface is in Simplified Chinese. Choose the `v1.0-brand` build for the sun and moon emblem and updated interface. The original `v1.0` tag preserves the earlier desktop design.
+The Windows x64 packages include Python, Qt and the imaging libraries. The interface is in Simplified Chinese with bilingual preset names. Use `v1.0.0` for the first public release. The older `v1.0` and `v1.0-brand` tags preserve development snapshots.
 
 - **Installer** — Run `INK-WORLD-Studio-1.0-Windows-x64-Setup.exe` and launch INK WORLD Studio from Start. The default installation is per user. Uninstall through Windows Settings.
 - **Portable** — Extract the entire portable ZIP and run `INK WORLD Studio.exe` inside its folder. Keep the adjacent `_internal` directory. Personal presets still use the Windows profile.
@@ -24,7 +26,7 @@ The binaries are unsigned. Compare the SHA-256 of a downloaded asset with the di
 ![INK WORLD Studio comparing the painting with a live Doré-style preview](docs/monet-studio.png)
 
 1. Drop one PNG, JPEG, WebP, BMP or TIFF file anywhere on the window. Ctrl+O opens the file picker and Ctrl+V pastes an image.
-2. Choose Doré, copperplate, woodcut, Impressionist or atmospheric rendering. Adjust ink, spacing, paper and the balance of dark masses and light cuts. Seven mark types include radial lines and stippling.
+2. Choose a preset under 主风格. Copper Engraving and Woodcut emulate printmaking techniques. Doré-inspired and Impressionist Print describe artistic styles. Atmospheric prioritizes the visual expression of haze and shadow. Adjust ink, spacing, paper and the balance of dark masses and light cuts. Seven mark types include radial lines and stippling.
 3. Open 区域分析 to select regions. Ctrl-click to extend the selection. Apply a local treatment or restore global behavior.
 4. Click 固定左图 to pin a preview. Change a setting and drag the split to compare. Save global settings with 保存预设 and reload them from 我的预设.
 5. Press Ctrl+S to render the full image to PNG. The comparison divider and editor overlays are excluded.

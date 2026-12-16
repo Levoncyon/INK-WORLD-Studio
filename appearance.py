@@ -2,6 +2,7 @@
 from PySide6.QtCore import Qt,QPointF,QRectF
 from PySide6.QtGui import QPainter,QColor,QIcon,QPixmap,QPen,QPolygonF
 from PySide6.QtWidgets import QLabel,QComboBox,QHBoxLayout,QFrame,QSizePolicy,QSlider
+from languages import STYLE_LABELS
 
 THEME = """
 QWidget {color:#e6e5d9; font:13px 'Microsoft YaHei UI'; background:#1c2422}
@@ -81,6 +82,29 @@ def field(layout,title,widget):
     widget.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Fixed)
     row.addWidget(widget,1)
     layout.addLayout(row)
+
+
+def style_picker(layout,combo):
+    """Keep both selectors flat. Preview a choice's description before applying it."""
+    hint = label("","muted")
+    hint.setWordWrap(True)
+    hint.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
+    for key,style in STYLE_LABELS.items():
+        combo.addItem(style.title,key)
+        combo.setItemData(combo.count()-1,style.description,Qt.ToolTipRole)
+    layout.addWidget(combo)
+    layout.addWidget(hint)
+
+    def describe(index):
+        style = STYLE_LABELS.get(combo.itemData(index))
+        if style is None:
+            hint.setText("使用当前全局参数作为局部设置。")
+            return
+        prefix = f'<span style="color:#dbb574">{style.category}</span> · ' if style.category else ""
+        hint.setText(prefix+style.description)
+
+    combo.currentIndexChanged.connect(describe)
+    describe(combo.currentIndex())
 
 
 class ParameterSlider(QSlider):
