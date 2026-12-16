@@ -1,0 +1,13 @@
+# Changelog
+
+## 1.0 — Windows desktop release
+
+- Package the accepted P1.7 rendering pipeline as an x64 installer and portable application.
+- Add app identity, icon, version information, an About dialog, rotating logs and clearer operation errors.
+- Keep personal presets at the P1.7 user-data path. Suggest Pictures for clipboard exports.
+- Add isolated restart and export checks for the packaged executable.
+
+## P1.7 — Development baseline
+
+- Five artistic languages, local strategies, seven mark types, paper settings and full-size PNG export.
+- Named user presets, split previews, drag-and-drop, keyboard shortcuts and asynchronous replacement of images.
