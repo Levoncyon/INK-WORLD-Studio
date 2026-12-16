@@ -4,7 +4,11 @@ Turn photographs, illustrations and paintings into engraved prints on Windows. S
 
 [中文操作指南](docs/guide-zh.md) · [Windows build](BUILD.md) · [Release checks](docs/TESTING.md) · [Interface checks](docs/BRAND.md) · [Changes](CHANGELOG.md)
 
-![Packaged Windows app comparing Doré and copperplate treatments](docs/studio.png)
+| Claude Monet · Oil on canvas | INK WORLD · Engraving study |
+|:---:|:---:|
+| [![Two figures beside the Epte, reflected in the water](docs/monet-epte.jpg)](docs/monet-epte.jpg) | [![Black-and-white rendering of the same scene with fine hatching](docs/monet-epte-ink.png)](docs/monet-epte-ink.png) |
+
+*Jean-Pierre Hoschedé and Michel Monet on the Bank of the Epte*, c. 1887–1890. The [public-domain reproduction on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Jean-Pierre_Hosched%C3%A9_and_Michel_Monet_on_the_Bank_of_the_Epte.jpg) credits the National Gallery of Canada. The engraving is a digital interpretation made with INK WORLD. Select either image to inspect the full-size detail.
 
 ## Install and run
 
@@ -16,6 +20,8 @@ The Windows x64 packages include Python, Qt and the imaging libraries. The inter
 The binaries are unsigned. Compare the SHA-256 of a downloaded asset with the digest from a trusted copy of the release manifest.
 
 ## Make a print
+
+![INK WORLD Studio comparing the painting with a live Doré-style preview](docs/monet-studio.png)
 
 1. Drop one PNG, JPEG, WebP, BMP or TIFF file anywhere on the window. Ctrl+O opens the file picker and Ctrl+V pastes an image.
 2. Choose Doré, copperplate, woodcut, Impressionist or atmospheric rendering. Adjust ink, spacing, paper and the balance of dark masses and light cuts. Seven mark types include radial lines and stippling.
@@ -45,4 +51,4 @@ An optional input path can be followed by `--language=dore`, `--language=copper`
 
 ## License
 
-INK WORLD Studio is licensed under **GPL-3.0-only**. See [LICENSE](LICENSE). Third-party components retain their own terms. Binary distributions include a ThirdParty directory with notices. The screenshots show the project's procedural eagle fixture.
+INK WORLD Studio is licensed under **GPL-3.0-only**. See [LICENSE](LICENSE). Third-party components retain their own terms. Binary distributions include a ThirdParty directory with notices. The software license does not change the public-domain status of Monet’s painting.
