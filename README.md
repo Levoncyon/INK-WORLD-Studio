@@ -1,8 +1,8 @@
 # INK WORLD Studio 1.0
 
-[Windows x64 installer](https://github.com/Levoncyon/INK-WORLD-Studio/releases/download/v1.0.0/INK-WORLD-Studio-1.0-Windows-x64-Setup.exe) · [Portable ZIP](https://github.com/Levoncyon/INK-WORLD-Studio/releases/download/v1.0.0/INK-WORLD-Studio-1.0-Windows-x64-Portable.zip) · [Release notes and checksums](https://github.com/Levoncyon/INK-WORLD-Studio/releases/tag/v1.0.0)
+[Windows x64 installer](https://github.com/Levoncyon/INK-WORLD-Studio/releases/download/v1.0.0/INK-WORLD-Studio-1.0-Windows-x64-Setup.exe) · [Portable ZIP](https://github.com/Levoncyon/INK-WORLD-Studio/releases/download/v1.0.0/INK-WORLD-Studio-1.0-Windows-x64-Portable.zip) · [Linux x86-64](https://github.com/Levoncyon/INK-WORLD-Studio/releases/download/v1.0.0/INK-WORLD-Studio-1.0-Linux-x86_64.tar.gz) · [Release notes and checksums](https://github.com/Levoncyon/INK-WORLD-Studio/releases/tag/v1.0.0)
 
-Turn photographs, illustrations and paintings into engraved prints on Windows. Shape the light with crosshatching, carve highlights into dark areas and compare two treatments on the same canvas. Processing runs locally on the CPU without a model or a network service.
+Turn photographs, illustrations and paintings into engraved prints on Windows and Linux. Shape the light with crosshatching, carve highlights into dark areas and compare two treatments on the same canvas. Processing runs locally on the CPU without a model or a network service.
 
 [中文操作指南](docs/guide-zh.md) · [Windows build](BUILD.md) · [Release checks](docs/TESTING.md) · [Interface checks](docs/BRAND.md) · [Changes](CHANGELOG.md)
 
@@ -14,10 +14,11 @@ Turn photographs, illustrations and paintings into engraved prints on Windows. S
 
 ## Install and run
 
-The Windows x64 packages include Python, Qt and the imaging libraries. The interface is in Simplified Chinese with bilingual preset names. Use `v1.0.0` for the first public release. The older `v1.0` and `v1.0-brand` tags preserve development snapshots.
+The Windows x64 and Linux x86-64 packages include Python, Qt and the imaging libraries. The interface is in Simplified Chinese with bilingual preset names. Use `v1.0.0` for the first public release. The older `v1.0` and `v1.0-brand` tags preserve development snapshots.
 
 - **Installer** — Run `INK-WORLD-Studio-1.0-Windows-x64-Setup.exe` and launch INK WORLD Studio from Start. The default installation is per user. Uninstall through Windows Settings.
-- **Portable** — Extract the entire portable ZIP and run `INK WORLD Studio.exe` inside its folder. Keep the adjacent `_internal` directory. Personal presets still use the Windows profile.
+- **Windows portable** — Extract the entire portable ZIP and run `INK WORLD Studio.exe` inside its folder. Keep the adjacent `_internal` directory. Personal presets still use the Windows profile.
+- **Linux x86-64** — Extract the entire tar.gz on a Linux filesystem and run `./"INK WORLD Studio/INK WORLD Studio"` from the extraction directory. The first Linux build targets Ubuntu 24.04 desktop (glibc 2.39, X11 or XWayland). Install a Chinese font such as `fonts-noto-cjk` if labels appear as squares. ARM64 and older systems are untested.
 
 The binaries are unsigned. Compare the SHA-256 of a downloaded asset with the digest from a trusted copy of the release manifest.
 
@@ -33,7 +34,7 @@ The binaries are unsigned. Compare the SHA-256 of a downloaded asset with the di
 
 ## Run from source
 
-Use 64-bit Python 3.12 or newer with compatible package wheels. The release was built with Python 3.14.5 on Windows x64.
+Use 64-bit Python 3.12 or newer with compatible package wheels. The Windows build uses Python 3.14.5 and the Linux build uses Python 3.12.3.
 
 ```powershell
 py -3.14 -m venv .venv
@@ -45,6 +46,7 @@ An optional input path can be followed by `--language=dore`, `--language=copper`
 
 ## Storage and limitations
 
+- On Linux, presets normally live in `~/.local/share/INK WORLD/presets.json` and logs in `~/INK WORLD/logs`. The About dialog shows a Windows example for the log location.
 - Presets retain the P1.7 location under the Windows local data folder, normally `%LOCALAPPDATA%\INK WORLD\presets.json`. About → Show Details displays the resolved path. The installer does not manage this file. Back it up before migrating to another computer.
 - Logs rotate under `%LOCALAPPDATA%\INK WORLD\logs`. Errors can include local paths. Review logs before sharing them.
 - Region assignments, the last unsaved settings and the comparison image are session-only. Region detection follows visual edges, so some objects need manual merging or splitting.
