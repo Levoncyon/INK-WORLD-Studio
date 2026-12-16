@@ -1,13 +1,16 @@
 from concurrent.futures import ThreadPoolExecutor
 import logging
-from app_info import NAME,VERSION
+from app_info import NAME,VERSION,ICON
+from appearance import THEME,Combo,ParameterSlider,glyph,label,rule,section,field,slider_row
+from PySide6.QtGui import QIcon
+from PySide6.QtCore import QSize
 from pathlib import Path
 from PySide6.QtCore import Qt, QTimer, QEvent
 from PySide6.QtGui import QColor, QImage, QPixmap, QShortcut,QKeySequence
 from PySide6.QtWidgets import QApplication,QInputDialog,QSpinBox
 from studio import Presets,Comparison,clipboard_rgb
 from PySide6.QtWidgets import (QWidget, QLabel, QPushButton, QSlider, QHBoxLayout,
-    QVBoxLayout, QFileDialog, QColorDialog, QMessageBox, QSizePolicy, QComboBox, QScrollArea, QCheckBox)
+    QVBoxLayout, QFileDialog, QColorDialog, QMessageBox, QSizePolicy, QScrollArea, QCheckBox)
 from image_processor import load, preview
 from tonal_analyzer import analyze
 from hatching_engine import Settings, STYLES
@@ -53,45 +56,44 @@ class Window(QWidget):
         self.comparison = Comparison()
         self.reference = None
         self.ready_version = -1
-        self.resize(1120, 760)
+        available = self.screen().availableGeometry()
+        self.resize(min(1220,available.width()-36),min(840,available.height()-58))
+        self.setWindowIcon(QIcon(str(ICON)))
         self.pool = ThreadPoolExecutor(2)
         self.jobs = {}
         self.data = self.result = None
         self.version = 0
         self.defaults = Settings()
         self.paper = self.defaults.paper
-        self.setStyleSheet("""
-            QWidget {background:#202326;color:#e7e5df;font:14px 'Microsoft YaHei UI'}
-            QPushButton {background:#353a3e;border-radius:5px;padding:9px 18px}
-            QPushButton:hover, QPushButton:checked {background:#495258}
-            QPushButton#save {background:#ebc489;color:#222;font-weight:bold}
-            QPushButton:disabled {color:#828282;background:#303336}
-            QLabel#brand {color:#ebc489;font:bold 19px 'Georgia'}
-            QLabel#canvas {background:#141618;color:#aaa9a3;border-radius:7px}
-            QSlider::groove:horizontal {background:#484e52;height:4px}
-            QSlider::sub-page:horizontal {background:#dbb47c}
-            QSlider::handle:horizontal {background:#f2d4a7;width:14px;margin:-5px 0;border-radius:7px}
-            QComboBox {padding:7px;background:#353a3e;border:1px solid #54585b;border-radius:5px}
-            QScrollArea {border:0}
-        """)
+        self.setStyleSheet(THEME)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(22,18,22,14)
-        layout.setSpacing(18)
-        top = QHBoxLayout()
-        layout.addLayout(top)
-        brand = QLabel(NAME)
-        brand.setObjectName("brand")
-        top.addWidget(brand, 1)
-        self.about = QPushButton("关于")
+        layout.setContentsMargins(0,0,0,0)
+        layout.setSpacing(0)
+        header = QWidget()
+        header.setObjectName("header")
+        top = QHBoxLayout(header)
+        top.setContentsMargins(18,0,16,0)
+        top.setSpacing(5)
+        header.setFixedHeight(66)
+        layout.addWidget(header)
+        stamp = QLabel()
+        stamp.setPixmap(self.windowIcon().pixmap(QSize(46,46),self.devicePixelRatioF()))
+        top.addWidget(stamp)
+        top.addSpacing(5)
+        top.addWidget(label("INK WORLD","brand"))
+        self.about = QPushButton()
+        self.about.setToolTip(f"关于 {NAME}  {VERSION}")
+        self.about.setAccessibleName("关于")
         self.about.clicked.connect(self.show_about)
         top.addWidget(self.about)
+        top.addStretch()
         self.open = QPushButton("导入图片")
         self.original = QPushButton("查看原图")
         self.original.setCheckable(True)
         self.save = QPushButton("导出 PNG")
         self.save.setObjectName("save")
         self.inspect = QPushButton("区域分析")
-        self.compare = QComboBox()
+        self.compare = Combo()
         self.compare.addItems(["单图预览","原图分屏","风格分屏"])
         self.compare.model().item(2).setEnabled(False)
         self.pin = QPushButton("固定左图")
@@ -100,50 +102,68 @@ class Window(QWidget):
         self.pin.clicked.connect(self.freeze)
         self.compare.currentIndexChanged.connect(self.compare_changed)
         self.inspect.setCheckable(True)
-        for b in (self.open, self.inspect,self.original,self.compare,self.pin,self.save):
+        for b,key in ((self.about,"about"),(self.inspect,"region"),(self.original,"original"),
+                      (self.pin,"pin"),(self.open,"open"),(self.save,"export")):
+            b.setIcon(glyph(key,"#15201b" if b is self.save else "#d6c39f"))
+            b.setIconSize(QSize(17,17))
+            if b not in (self.save,self.open):
+                b.setObjectName("tool")
+        self.open.setToolTip("导入图片   Ctrl + O")
+        self.save.setToolTip("导出完整图像   Ctrl + S")
+        self.compare.setFixedWidth(106)
+        for b in (self.inspect,self.original,self.compare,self.pin,rule(True),self.open,self.save):
             top.addWidget(b)
+        self.original.toggled.connect(lambda on:self.original.setText("返回版画" if on else "查看原图"))
         self.save.setEnabled(False)
         self.original.setEnabled(False)
         self.open.clicked.connect(self.choose)
         self.original.toggled.connect(self.display)
         self.save.clicked.connect(self.destination)
         body = QHBoxLayout()
+        body.setSpacing(0)
         layout.addLayout(body, 1)
         panel = QWidget()
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
-        scroll.setFixedWidth(268)
+        scroll.setFixedWidth(282)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll.verticalScrollBar().setSingleStep(24)
         scroll.setWidget(panel)
         self.scroll = scroll
         body.addWidget(scroll)
         controls = QVBoxLayout(panel)
-        controls.setContentsMargins(0,12,16,6)
-        controls.setSpacing(10)
+        controls.setContentsMargins(16,10,14,14)
+        controls.setSpacing(6)
         self.profile_cache = {}
         self.origin = self.defaults.origin
-        controls.addWidget(QLabel("全局艺术语言"))
-        self.language,self.pattern = QComboBox(),QComboBox()
+        section(controls,"艺术风格")
+        self.language,self.pattern = Combo(),Combo()
+        self.language.setObjectName("language")
         for combo,items in ((self.language,LANGUAGES),(self.pattern,PATTERNS)):
-            for key,label in items.items():
-                combo.addItem(label,key)
-            controls.addWidget(combo)
+            for key,caption in items.items():
+                combo.addItem(caption,key)
+        self.language.setItemText(0,"自定义")
+        controls.addWidget(self.language)
         row = QHBoxLayout()
         self.store_button = QPushButton("保存预设")
         self.library = QPushButton("我的预设")
+        self.store_button.setIcon(glyph("book"))
+        self.library.setIcon(glyph("library"))
         self.store_button.clicked.connect(self.save_style)
         self.library.clicked.connect(self.manage_styles)
         row.addWidget(self.store_button)
         row.addWidget(self.library)
         controls.addLayout(row)
+        field(controls,"排线类型",self.pattern)
         self.pick_center = QPushButton("点选放射中心")
         self.pick_center.setCheckable(True)
         self.pick_center.hide()
         controls.addWidget(self.pick_center)
-        self.edition = QComboBox()
+        self.edition = Combo()
         for code,title in (("faithful","忠实版画"),("bold","强对比版画"),
                            ("art","艺术重构"),("p13","原版渲染 · P1.3")):
             self.edition.addItem(title,code)
-        controls.addWidget(self.edition)
+        field(controls,"明暗处理",self.edition)
         self.plate_button = QPushButton("展开块面与刻线")
         self.plate_button.setCheckable(True)
         controls.addWidget(self.plate_button)
@@ -165,45 +185,38 @@ class Window(QWidget):
                 advanced.toggled.connect(details.setVisible)
                 plate_box = QVBoxLayout(details)
                 plate_box.setContentsMargins(0,0,0,0)
-            row = QHBoxLayout()
-            plate_box.addLayout(row)
-            row.addWidget(QLabel(title),1)
-            value = QLabel()
-            row.addWidget(value)
-            slider = QSlider(Qt.Horizontal)
+            slider = ParameterSlider(Qt.Horizontal)
+            value = slider_row(plate_box,title,slider)
             slider.setRange(0,100)
             slider.valueChanged.connect(lambda v,l=value:l.setText(f"{v}%"))
             slider.setValue(getattr(self.defaults,key))
             slider.valueChanged.connect(self.changed)
-            plate_box.addWidget(slider)
             self.plate_sliders[key] = slider
         self.plate_panel.hide()
         controls.addWidget(self.plate_panel)
         self.plate_button.toggled.connect(self.plate_panel.setVisible)
         self.plate_button.toggled.connect(lambda on:self.plate_button.setText("收起块面与刻线" if on else "展开块面与刻线"))
         self.edition.currentIndexChanged.connect(self.change_edition)
-        self.profile = QComboBox()
+        self.profile = Combo()
         for code,title in MODES.items():
             self.profile.addItem(title,code)
         self.profile.currentIndexChanged.connect(self.switch_profile)
-        self.profile_label = QLabel("图像模式")
-        controls.addWidget(self.profile_label)
-        controls.addWidget(self.profile)
+        field(controls,"图像模式",self.profile)
         self.pigment = QCheckBox("保留油画底色")
         self.pigment.setChecked(True)
         self.pigment.toggled.connect(self.changed)
         self.pigment.hide()
         controls.addWidget(self.pigment)
         self.regions = RegionPanel(self)
-        controls.addWidget(self.regions)
+        controls.insertWidget(0,self.regions)
         self.regions.hide()
         self.inspect.toggled.connect(self.regions.setVisible)
         self.inspect.toggled.connect(self.regions.show_view)
         self.inspect.toggled.connect(lambda: scroll.verticalScrollBar().setValue(0))
-        self.mode = QComboBox()
+        self.mode = Combo()
         for title, key in [("自动混合","auto"),("手动混合","manual"),("经典波浪线 · P0","legacy")]:
             self.mode.addItem(title, key)
-        controls.addWidget(self.mode)
+        field(controls,"线条混合",self.mode)
         self.mix = QWidget()
         box = QVBoxLayout(self.mix)
         box.setContentsMargins(0,0,0,4)
@@ -213,7 +226,7 @@ class Window(QWidget):
             line = QHBoxLayout()
             box.addLayout(line)
             line.addWidget(QLabel(title))
-            slider = QSlider(Qt.Horizontal)
+            slider = ParameterSlider(Qt.Horizontal)
             slider.setRange(0,100)
             number = QLabel()
             number.setFixedWidth(32)
@@ -230,7 +243,7 @@ class Window(QWidget):
         self.language.currentIndexChanged.connect(self.apply_language)
         self.pattern.currentIndexChanged.connect(self.select_pattern)
         self.inspect.toggled.connect(self.update_center)
-        controls.addWidget(QLabel("排线参数"))
+        section(controls,"排线参数")
         self.sliders = {}
         for key, title, low, high, unit in [
             ("detail","细节保护",0,100,"%"), ("protect","边缘保护",0,100,"%"),
@@ -238,37 +251,41 @@ class Window(QWidget):
             ("spacing","线条间距",3,16,""), ("angle","排线方向",-90,90,"°"),
             ("contrast","明暗对比度",40,190,"%"), ("compression","明暗压缩",0,100,"%"),
             ("grain","纸张纹理",0,100,"%")]:
-            row = QHBoxLayout()
-            controls.addLayout(row)
-            row.addWidget(QLabel(title), 1)
-            value = QLabel()
-            row.addWidget(value)
-            slider = QSlider(Qt.Horizontal)
+            if key=="contrast":
+                section(controls,"明暗与纸张")
+            slider = ParameterSlider(Qt.Horizontal)
+            value = slider_row(controls,title,slider)
             slider.setRange(low, high)
             slider.valueChanged.connect(lambda v, l=value, u=unit: l.setText(f"{v}{u}"))
             slider.setValue(getattr(self.defaults, key))
             value.setText(f"{slider.value()}{unit}")
             slider.valueChanged.connect(self.changed)
-            controls.addWidget(slider)
             self.sliders[key] = slider
-        controls.addWidget(QLabel("纸张颜色"))
         self.color = QPushButton()
         self.color.clicked.connect(self.pick)
-        controls.addWidget(self.color)
+        field(controls,"纸张颜色",self.color)
         self.swatch()
         controls.addStretch()
         reset = QPushButton("恢复默认")
         reset.clicked.connect(self.reset)
         controls.addWidget(reset)
-        self.canvas = QLabel("拖入一张图片，或按 Ctrl + V 粘贴")
+        self.canvas = QLabel()
+        self.canvas.setText('<div align="center"><span style="font-size:18px;color:#e1d8c3">拖入或点击导入图片</span>'
+                            '<p style="font-size:13px;color:#a2aca5">Ctrl + O &nbsp; 导入　 · 　Ctrl + V &nbsp; 粘贴</p></div>')
         self.canvas.installEventFilter(self.regions)
         self.canvas.installEventFilter(self)
-        for field in self.findChildren(QSpinBox):
-            field.installEventFilter(self)
+        for spin in self.findChildren(QSpinBox):
+            spin.installEventFilter(self)
         self.canvas.setObjectName("canvas")
+        self.canvas.setCursor(Qt.PointingHandCursor)
         self.canvas.setAlignment(Qt.AlignCenter)
         self.canvas.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Ignored)
-        body.addWidget(self.canvas, 1)
+        stage = QWidget()
+        stage.setObjectName("stage")
+        preview = QVBoxLayout(stage)
+        preview.setContentsMargins(12,12,12,12)
+        preview.addWidget(self.canvas,1)
+        body.addWidget(stage,1)
         self.split_bar = QWidget()
         split = QHBoxLayout(self.split_bar)
         split.setContentsMargins(0,0,0,0)
@@ -280,10 +297,26 @@ class Window(QWidget):
         split.addWidget(self.left_caption)
         split.addWidget(self.divider,1)
         split.addWidget(self.right_caption)
-        layout.addWidget(self.split_bar)
+        preview.addWidget(self.split_bar)
         self.split_bar.hide()
-        self.status = QLabel("支持 JPG、PNG、WebP、BMP、TIFF")
-        layout.addWidget(self.status)
+        footer = QWidget()
+        footer.setFixedHeight(34)
+        footer.setObjectName("footer")
+        bar = QHBoxLayout(footer)
+        bar.setContentsMargins(17,0,18,0)
+        bar.setSpacing(18)
+        self.filename = label("INK WORLD   /   "+VERSION,"muted")
+        self.dimensions = label("","muted")
+        self.resolution = label("","muted")
+        self.status = label("支持 JPG、PNG、WebP、BMP、TIFF","status")
+        for info in (self.filename,self.dimensions,self.resolution,self.status):
+            info.setTextFormat(Qt.PlainText)
+            bar.addWidget(info)
+        self.filename.setMaximumWidth(260)
+        self.status.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+        self.status.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
+        bar.setStretch(3,1)
+        layout.addWidget(footer)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(25)
@@ -312,13 +345,20 @@ class Window(QWidget):
                 self.paste()
                 return True
             return False
+        if (not self.data and event.type()==QEvent.MouseButtonRelease
+                and event.button()==Qt.LeftButton and "load" not in self.jobs):
+            self.choose()
+            return True
+        if event.type() in (QEvent.Resize,QEvent.DevicePixelRatioChange):
+            self.display()
         if (event.type() in (QEvent.MouseButtonPress,QEvent.MouseMove)
                 and event.buttons() & Qt.LeftButton and self.split_bar.isVisible()
                 and not self.inspect.isChecked() and not self.pick_center.isChecked()):
             pm = self.canvas.pixmap()
             if pm and pm.width():
-                x = event.position().x()-(self.canvas.width()-pm.width())/2
-                self.divider.setValue(round(x*100/pm.width()))
+                width = pm.deviceIndependentSize().width()
+                x = event.position().x()-(self.canvas.width()-width)/2
+                self.divider.setValue(round(x*100/width))
                 return True
         return False
 
@@ -404,8 +444,10 @@ class Window(QWidget):
     def swatch(self):
         c = QColor(*self.paper)
         self.color.setText(c.name().upper())
-        fg = '#111' if c.lightness() > 125 else '#fff'
-        self.color.setStyleSheet(f"background:{c.name()};color:{fg}")
+        patch = QPixmap(32,32)
+        patch.fill(c)
+        self.color.setIcon(QIcon(patch))
+        self.color.setIconSize(QSize(17,17))
 
     def pick(self):
         c = QColorDialog.getColor(QColor(*self.paper), self, "选择纸色")
@@ -430,7 +472,8 @@ class Window(QWidget):
     def update_center(self):
         radial = self.pattern.currentData()=="radial" or (
             self.inspect.isChecked() and self.regions.local_pattern.currentData()=="radial")
-        self.pick_center.setVisible(radial)
+        self.pick_center.setVisible(self.pattern.currentData()=="radial")
+        self.regions.center.setVisible(self.regions.local_pattern.currentData()=="radial")
         if not radial:
             self.pick_center.setChecked(False)
 
@@ -575,7 +618,13 @@ class Window(QWidget):
         r.amount.setValue(r.applied[1])
         r.start = None
         r.refresh()
-        self.profile_label.setText("图像模式  ·  "+MODES[self.data[2].profile])
+        self.profile.setItemText(self.profile.findData("auto"),"自动 · "+MODES[self.data[2].profile])
+        self.filename.setText(self.filename.fontMetrics().elidedText(self.path.name,Qt.ElideMiddle,252))
+        self.filename.setToolTip(str(self.path))
+        h,w = self.data[0].shape[:2]
+        ph,pw = self.data[1].shape[:2]
+        self.dimensions.setText(f"原图  {w} × {h}")
+        self.resolution.setText(f"预览  {pw} × {ph}")
         self.pigment.setVisible(self.data[2].profile=="paint" and self.language.currentIndex()==0)
         self.result = None
         self.canvas.setText("正在生成排线…")
@@ -673,8 +722,7 @@ class Window(QWidget):
                     self.pin.setEnabled(True)
                     self.display()
                     if not self.jobs:
-                        h,w = self.data[0].shape[:2]
-                        self.status.setText(f"{self.path.name}    ·    {w} × {h}    ·    预览长边 {max(result.shape[:2])} px")
+                        self.status.setText("●   已就绪")
                 elif not self.delay.isActive():
                     self.draw()
             except Exception as exc:
@@ -713,25 +761,27 @@ class Window(QWidget):
         mode = self.compare.currentIndex()
         split = bool(mode and not original and not analyzing and self.result is not None)
         self.split_bar.setVisible(split)
+        ratio = self.canvas.devicePixelRatioF()
+        size = self.canvas.size()*ratio
+        if size.isEmpty():
+            return
         self.canvas.setCursor(Qt.SplitHCursor if split and not self.inspect.isChecked() else Qt.ArrowCursor)
         if split:
             left = self.data[1] if mode==1 else self.reference
             self.left_caption.setText("左  ·  "+("原图" if mode==1 else self.reference_title))
             self.right_caption.setText("右  ·  "+self.result_title)
-            self.canvas.setPixmap(self.comparison.split(left,self.result,self.canvas.size(),self.divider.value()))
+            pm = self.comparison.split(left,self.result,size,self.divider.value())
+            pm.setDevicePixelRatio(ratio)
+            self.canvas.setPixmap(pm)
             return
         if analyzing:
             arr = visualize(self.data[1],self.regions.part,view,self.regions.ids)
         if arr is None:
             return
-        h,w = arr.shape[:2]
-        image = QImage(arr.data,w,h,arr.strides[0],QImage.Format_RGB888)
-        self.canvas.setPixmap(QPixmap.fromImage(image.scaled(
-            self.canvas.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation)))
-
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        self.display()
+        side = "view" if analyzing else ("left" if original else "right")
+        pm = QPixmap(self.comparison.side(side,arr,size))
+        pm.setDevicePixelRatio(ratio)
+        self.canvas.setPixmap(pm)
 
     def closeEvent(self, event):
         if "save" in self.jobs:

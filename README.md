@@ -2,13 +2,13 @@
 
 Turn photographs, illustrations and paintings into engraved prints on Windows. Shape the light with crosshatching, carve highlights into dark areas and compare two treatments on the same canvas. Processing runs locally on the CPU without a model or a network service.
 
-[中文操作指南](docs/guide-zh.md) · [Windows build](BUILD.md) · [Release checks](docs/TESTING.md) · [Changes](CHANGELOG.md)
+[中文操作指南](docs/guide-zh.md) · [Windows build](BUILD.md) · [Release checks](docs/TESTING.md) · [Interface checks](docs/BRAND.md) · [Changes](CHANGELOG.md)
 
 ![Packaged Windows app comparing Doré and copperplate treatments](docs/studio.png)
 
 ## Install and run
 
-Use the Windows x64 assets supplied with version 1.0. Both include Python, Qt and the imaging libraries. The interface is in Simplified Chinese.
+The Windows x64 packages include Python, Qt and the imaging libraries. The interface is in Simplified Chinese. Choose the `v1.0-brand` build for the sun and moon emblem and updated interface. The original `v1.0` tag preserves the earlier desktop design.
 
 - **Installer** — Run `INK-WORLD-Studio-1.0-Windows-x64-Setup.exe` and launch INK WORLD Studio from Start. The default installation is per user. Uninstall through Windows Settings.
 - **Portable** — Extract the entire portable ZIP and run `INK WORLD Studio.exe` inside its folder. Keep the adjacent `_internal` directory. Personal presets still use the Windows profile.

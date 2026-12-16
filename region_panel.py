@@ -1,6 +1,7 @@
 from dataclasses import replace
 from PySide6.QtCore import Qt, QEvent
-from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QComboBox,QPushButton,QSpinBox
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,QSpinBox
+from appearance import Combo as QComboBox, section
 from regions import CATEGORIES
 from structure_view import VIEWS
 from languages import LANGUAGES, PATTERNS, preset
@@ -14,6 +15,7 @@ class RegionPanel(QWidget):
         self.ids = []
         box = QVBoxLayout(self)
         box.setContentsMargins(0,0,0,0)
+        section(box,"区域分析")
         self.view = QComboBox()
         self.view.addItems(VIEWS)
         self.view.setCurrentIndex(2)
@@ -27,6 +29,12 @@ class RegionPanel(QWidget):
                 combo.addItem(label,key)
             box.addWidget(combo)
         self.local_compression = QSpinBox()
+        self.center = QPushButton("点选放射中心")
+        self.center.setCheckable(True)
+        self.center.hide()
+        box.addWidget(self.center)
+        self.center.toggled.connect(window.pick_center.setChecked)
+        window.pick_center.toggled.connect(self.center.setChecked)
         self.local_compression.setRange(0,100)
         self.local_compression.setSuffix("%")
         row = QHBoxLayout()
@@ -206,8 +214,9 @@ class RegionPanel(QWidget):
         if pm is None or pm.isNull():
             return
         pos = event.position()
-        u = (pos.x()-(c.width()-pm.width())/2)/pm.width()
-        v = (pos.y()-(c.height()-pm.height())/2)/pm.height()
+        size = pm.deviceIndependentSize()
+        u = (pos.x()-(c.width()-size.width())/2)/size.width()
+        v = (pos.y()-(c.height()-size.height())/2)/size.height()
         if 0<=u<1 and 0<=v<1:
             h,w = self.part.labels.shape
             return int(u*w),int(v*h)

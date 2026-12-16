@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0 — Visual refresh (`v1.0-brand`)
+
+- Introduce the sun and moon woodcut icon, compact controls and a larger preview area.
+- Align split previews and region selection on high-DPI displays.
+- Retain the original renderer, preset location and Windows application version.
+
 ## 1.0 — Windows desktop release
 
 - Package the accepted P1.7 rendering pipeline as an x64 installer and portable application.

@@ -47,7 +47,7 @@ def export(file):
 
 def click(u,v):
     c = win.canvas
-    pm = c.pixmap()
+    pm = c.pixmap().deviceIndependentSize()
     pos = QPoint(round(c.width()/2+(u-.5)*pm.width()),round(c.height()/2+(v-.5)*pm.height()))
     QTest.mouseClick(c,Qt.LeftButton,Qt.NoModifier,pos)
     app.processEvents()

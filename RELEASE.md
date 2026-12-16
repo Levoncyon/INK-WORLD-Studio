@@ -1,6 +1,6 @@
-# INK WORLD Studio 1.0
+# INK WORLD Studio 1.0 — Sun and moon edition
 
-The first standalone Windows x64 release of the offline printmaking studio. Start with one of five artistic languages, refine individual regions and compare the print with the original before exporting a full-resolution PNG.
+This Windows x64 build updates the 1.0 interface with the sun and moon woodcut emblem, compact controls and high-DPI preview improvements. The rendering algorithms are unchanged. Use tag `v1.0-brand` to build this edition.
 
 Choose the Setup executable for a per-user installation or extract the entire Portable ZIP. No separate Python installation is required. The interface is Simplified Chinese. Existing P1.7 personal presets use the same user-data location.
 

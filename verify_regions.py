@@ -48,7 +48,7 @@ def wait():
 
 def point(x,y):
     canvas = win.canvas
-    pm = canvas.pixmap()
+    pm = canvas.pixmap().deviceIndependentSize()
     h,w = panel.part.labels.shape
     return QPoint(round((canvas.width()-pm.width())/2+x*pm.width()/w),
                   round((canvas.height()-pm.height())/2+y*pm.height()/h))
